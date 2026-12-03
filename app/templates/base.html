@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Antibiogram Surveillance Tool{% endblock %}</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 3px solid var(--primary);
+    }
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo-area { display: flex; align-items: center; gap: 0.6rem; }
+    .logo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+    .logo-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    nav a:hover, nav a.active {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+    .synthetic-banner {
+      background: #fffbeb;
+      color: #92400e;
+      border-bottom: 1px solid #fde68a;
+      padding: 0.4rem 1rem;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #334155;
+    }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+
+    /* Antibiogram Table Responsive Layout */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+    table.antibiogram-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 800px;
+    }
+    table.antibiogram-table th, table.antibiogram-table td {
+      padding: 0.65rem 0.6rem;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    table.antibiogram-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    table.antibiogram-table th.sticky-col,
+    table.antibiogram-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      text-align: left;
+      font-weight: 600;
+      min-width: 180px;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.04);
+    }
+    table.antibiogram-table th.sticky-col { background: #f1f5f9; z-index: 3; }
+    .cell-pct {
+      font-weight: 700;
+      display: block;
+      font-size: 0.95rem;
+    }
+    .cell-n {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .badge-insufficient {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-style: italic;
+    }
+    .pct-high { color: #15803d; }
+    .pct-mid { color: #b45309; }
+    .pct-low { color: #b91c1c; }
+
+    /* Touch buttons for S / I / R */
+    .sir-button-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      margin-top: 0.25rem;
+    }
+    .sir-btn {
+      padding: 0.5rem 0.25rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .sir-btn input { display: none; }
+    .sir-btn:has(input:checked) {
+      border-color: transparent;
+      color: #fff;
+    }
+    .sir-btn-s:has(input:checked) { background: #16a34a; }
+    .sir-btn-i:has(input:checked) { background: #d97706; }
+    .sir-btn-r:has(input:checked) { background: #dc2626; }
+    .sir-btn-na:has(input:checked) { background: #64748b; }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      padding: 1.5rem 1rem;
+      margin-top: auto;
+      text-align: center;
+    }
+    footer a { color: #38bdf8; text-decoration: none; }
+    .footer-highlight {
+      display: inline-block;
+      background: #b45309;
+      color: #fff;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 640px) {
+      .header-content { flex-direction: column; align-items: flex-start; }
+      nav { width: 100%; }
+      nav a { flex: 1; text-align: center; padding: 0.4rem 0.3rem; font-size: 0.82rem; }
+    }
+  </style>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+</head>
+<body>
+  <div class="synthetic-banner">
+    ⚠️ SYNTHETIC DATA ONLY — Prototype Antibiogram Tool. Not for clinical or diagnostic use.
+  </div>
+
+  <header>
+    <div class="header-content">
+      <div class="logo-area">
+        <span class="logo-badge">AMR</span>
+        <a href="/" class="logo-title">Antibiogram Surveillance</a>
+      </div>
+      <nav>
+        <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Antibiogram</a>
+        <a href="/trends" class="{% if request.url.path == '/trends' %}active{% endif %}">Trends &amp; Flags</a>
+        <a href="/entry" class="{% if request.url.path == '/entry' %}active{% endif %}">Log Isolate</a>
+        <a href="/import" class="{% if request.url.path == '/import' %}active{% endif %}">Bulk CSV Import</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div>
+      <span class="footer-highlight">SYNTHETIC DATA</span>
+    </div>
+    <p><strong>Prototype. Not for real patient data. A real deployment requires a Nigeria Data Protection Act 2023 review, authentication and a security review.</strong></p>
+    <p style="margin-top: 0.35rem; color: #64748b;">
+      CLSI M39 unverified calculation rules. No clinical breakpoint interpretation performed.
+    </p>
+  </footer>
+</body>
+</html>

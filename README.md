@@ -4,8 +4,6 @@ A DevOps and microbiology portfolio project that turns synthetic antimicrobial s
 
 **Status:** Educational prototype. Use synthetic data only. The calculation rules have not been independently validated against CLSI M39. The app has no authentication and should run locally.
 
-> The source upload is pending.
-
 ## What the dashboard does
 
 - Filters the antibiogram by date range, specimen type, and ward.

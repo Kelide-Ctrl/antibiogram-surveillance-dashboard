@@ -1,0 +1,122 @@
+{
+  "_comment": "SYNTHETIC REFERENCE DATA - Editable seed file for organisms and antimicrobials. Do not hardcode lists in application logic.",
+  "organisms": [
+    {
+      "code": "ECO",
+      "name": "Escherichia coli",
+      "gram_stain": "Gram-negative"
+    },
+    {
+      "code": "KPN",
+      "name": "Klebsiella pneumoniae",
+      "gram_stain": "Gram-negative"
+    },
+    {
+      "code": "PAE",
+      "name": "Pseudomonas aeruginosa",
+      "gram_stain": "Gram-negative"
+    },
+    {
+      "code": "SAU",
+      "name": "Staphylococcus aureus",
+      "gram_stain": "Gram-positive"
+    },
+    {
+      "code": "EFA",
+      "name": "Enterococcus faecalis",
+      "gram_stain": "Gram-positive"
+    },
+    {
+      "code": "ABA",
+      "name": "Acinetobacter baumannii",
+      "gram_stain": "Gram-negative"
+    },
+    {
+      "code": "PMI",
+      "name": "Proteus mirabilis",
+      "gram_stain": "Gram-negative"
+    },
+    {
+      "code": "SPN",
+      "name": "Streptococcus pneumoniae",
+      "gram_stain": "Gram-positive"
+    },
+    {
+      "code": "ECL",
+      "name": "Enterobacter cloacae",
+      "gram_stain": "Gram-negative"
+    }
+  ],
+  "antibiotics": [
+    {
+      "code": "AMK",
+      "name": "Amikacin",
+      "category": "Aminoglycoside"
+    },
+    {
+      "code": "AMP",
+      "name": "Ampicillin",
+      "category": "Penicillin"
+    },
+    {
+      "code": "SAM",
+      "name": "Ampicillin-sulbactam",
+      "category": "Beta-lactam combo"
+    },
+    {
+      "code": "CIP",
+      "name": "Ciprofloxacin",
+      "category": "Fluoroquinolone"
+    },
+    {
+      "code": "CRO",
+      "name": "Ceftriaxone",
+      "category": "3rd Gen Cephalosporin"
+    },
+    {
+      "code": "CAZ",
+      "name": "Ceftazidime",
+      "category": "3rd Gen Cephalosporin"
+    },
+    {
+      "code": "FEP",
+      "name": "Cefepime",
+      "category": "4th Gen Cephalosporin"
+    },
+    {
+      "code": "MEM",
+      "name": "Meropenem",
+      "category": "Carbapenem"
+    },
+    {
+      "code": "GEN",
+      "name": "Gentamicin",
+      "category": "Aminoglycoside"
+    },
+    {
+      "code": "SXT",
+      "name": "Trimethoprim-sulfamethoxazole",
+      "category": "Folate inhibitor"
+    },
+    {
+      "code": "VAN",
+      "name": "Vancomycin",
+      "category": "Glycopeptide"
+    },
+    {
+      "code": "OXA",
+      "name": "Oxacillin",
+      "category": "Penicillinase-resistant penicillin"
+    },
+    {
+      "code": "NIT",
+      "name": "Nitrofurantoin",
+      "category": "Nitrofuran"
+    },
+    {
+      "code": "CHL",
+      "name": "Chloramphenicol",
+      "category": "Phenicol"
+    }
+  ]
+}

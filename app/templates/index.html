@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Cumulative Antibiogram — AMR Surveillance{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-title">
+    <span>Antibiogram Filters</span>
+    <span style="font-size: 0.8rem; font-weight: normal; color: #64748b;">Default: Current Calendar Year</span>
+  </div>
+  
+  <form id="filter-form" method="get" action="/" hx-get="/antibiogram/table" hx-target="#table-wrapper" hx-push-url="true">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="start_date">Start Date</label>
+        <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="specimen_type">Specimen Type</label>
+        <select id="specimen_type" name="specimen_type">
+          <option value="">All Specimen Types</option>
+          {% for spec in specimens %}
+            <option value="{{ spec }}" {% if filters.specimen_type == spec %}selected{% endif %}>{{ spec }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="facility_ward">Facility / Ward</label>
+        <select id="facility_ward" name="facility_ward">
+          <option value="">All Wards / Clinics</option>
+          {% for w in wards %}
+            <option value="{{ w }}" {% if filters.facility_ward == w %}selected{% endif %}>{{ w }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 1;">Apply Filter</button>
+        <a href="/" class="btn btn-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div id="table-wrapper">
+  {% include "partials/antibiogram_table.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.cache/
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local databases and SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files and credentials
+.env
+*.env
+.env.*
+!.env.example
+
+# Terraform
+bin/
+.terraform/
+.terraform.d/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# IDEs and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

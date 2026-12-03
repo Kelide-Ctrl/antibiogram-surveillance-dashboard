@@ -1,0 +1,71 @@
+<div class="card">
+  <div class="card-title">
+    <div>
+      <span>Cumulative Antibiogram Matrix</span>
+      <div style="font-size: 0.8rem; font-weight: normal; color: #64748b; margin-top: 0.2rem;">
+        Showing % Susceptible (%S) and isolate count (n). First-isolate deduplicated. Rule: n ≥ 30 required for %S.
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+      <a href="/export/csv?start_date={{ filters.start_date }}&end_date={{ filters.end_date }}&specimen_type={{ filters.specimen_type }}&facility_ward={{ filters.facility_ward }}" class="btn btn-outline btn-sm">
+        ⬇️ Export CSV
+      </a>
+      <a href="/export/pdf?start_date={{ filters.start_date }}&end_date={{ filters.end_date }}&specimen_type={{ filters.specimen_type }}&facility_ward={{ filters.facility_ward }}" class="btn btn-primary btn-sm">
+        📄 Export PDF
+      </a>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.82rem; color: #475569;">
+    <div><strong>Total Raw Isolates:</strong> {{ total_raw_isolates }}</div>
+    <div><strong>Analyzed (First-Isolate Deduplicated):</strong> {{ total_deduped_isolates }}</div>
+  </div>
+
+  <div class="table-container">
+    <table class="antibiogram-table">
+      <thead>
+        <tr>
+          <th class="sticky-col">Organism / Pathogen</th>
+          <th style="min-width: 60px;">Dedup n</th>
+          {% for abx in antibiotics %}
+            <th title="{{ abx.name }} ({{ abx.category or 'Antimicrobial' }})">
+              <div>{{ abx.code }}</div>
+              <div style="font-size: 0.7rem; font-weight: normal; color: #64748b;">{{ abx.name }}</div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for org in organisms %}
+          <tr>
+            <td class="sticky-col">
+              <strong>{{ org.code }}</strong>
+              <div style="font-size: 0.75rem; color: #475569; font-style: italic;">{{ org.name }}</div>
+            </td>
+            <td>
+              <strong>{{ matrix.organism_counts.get(org.code, 0) }}</strong>
+            </td>
+            {% for abx in antibiotics %}
+              {% set cell = matrix.cells.get((org.code, abx.code)) %}
+              <td>
+                {% if cell and cell.n > 0 %}
+                  {% if cell.is_sufficient %}
+                    <span class="cell-pct {% if cell.pct_s >= 70 %}pct-high{% elif cell.pct_s >= 50 %}pct-mid{% else %}pct-low{% endif %}">
+                      {{ cell.display }}
+                    </span>
+                    <span class="cell-n">n={{ cell.n }}</span>
+                  {% else %}
+                    <span class="badge-insufficient">{{ cell.display }}</span>
+                    <span class="cell-n">n={{ cell.n }}</span>
+                  {% endif %}
+                {% else %}
+                  <span style="color: #cbd5e1;">-</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

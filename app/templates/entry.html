@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Log Isolate — Antibiogram Tool{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-title">
+    <div>
+      <span>Culture & Susceptibility Entry Form</span>
+      <div style="font-size: 0.8rem; font-weight: normal; color: #64748b; margin-top: 0.2rem;">
+        Mobile-first entry for clinical bacteriology isolates.
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-warning" style="font-size: 0.82rem;">
+    🔒 <strong>PRIVACY CONSTRAINT:</strong> Record a <strong>pseudonymous patient code ONLY</strong> (e.g., <code>PT-10452</code>). Do not enter patient names, phone numbers, home addresses, or dates of birth.
+  </div>
+
+  {% if success_message %}
+    <div class="alert alert-success">
+      ✅ {{ success_message }}
+    </div>
+  {% endif %}
+
+  {% if error_message %}
+    <div class="alert alert-danger">
+      ❌ {{ error_message }}
+    </div>
+  {% endif %}
+
+  <form method="post" action="/entry">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+      <div class="form-group">
+        <label for="patient_code">Pseudonymous Patient Code *</label>
+        <input type="text" id="patient_code" name="patient_code" placeholder="e.g. PT-10042" required value="{{ form_data.patient_code if form_data else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="collection_date">Collection Date *</label>
+        <input type="date" id="collection_date" name="collection_date" required value="{{ form_data.collection_date if form_data else today }}">
+      </div>
+
+      <div class="form-group">
+        <label for="specimen_type">Specimen Type *</label>
+        <input list="specimen_options" id="specimen_type" name="specimen_type" placeholder="Select or type..." required value="{{ form_data.specimen_type if form_data else '' }}">
+        <datalist id="specimen_options">
+          <option value="Urine">
+          <option value="Blood">
+          <option value="Sputum">
+          <option value="Wound Swab">
+          <option value="Aspirate">
+          <option value="Cerebrospinal Fluid">
+          <option value="Stool">
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label for="facility_ward">Facility / Ward *</label>
+        <input list="ward_options" id="facility_ward" name="facility_ward" placeholder="Select or type..." required value="{{ form_data.facility_ward if form_data else '' }}">
+        <datalist id="ward_options">
+          <option value="Male Medical Ward">
+          <option value="Female Medical Ward">
+          <option value="Pediatric Ward">
+          <option value="Surgical Ward">
+          <option value="Intensive Care Unit">
+          <option value="Outpatient Clinic">
+          <option value="Accident & Emergency">
+          <option value="Maternity Ward">
+        </datalist>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 0.5rem;">
+      <label for="organism_id">Isolated Pathogen / Organism *</label>
+      <select id="organism_id" name="organism_id" required>
+        <option value="">-- Select Organism --</option>
+        {% for org in organisms %}
+          <option value="{{ org.id }}" {% if form_data and form_data.organism_id|string == org.id|string %}selected{% endif %}>
+            {{ org.code }} — {{ org.name }} {% if org.gram_stain %}({{ org.gram_stain }}){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+      <h3 style="font-size: 1rem; color: #1e293b; margin-bottom: 0.25rem;">Antimicrobial Susceptibility Panel</h3>
+      <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 1rem;">
+        Select interpretation for each tested antimicrobial. Qualitative categorical values only: S (Susceptible), I (Intermediate), R (Resistant), or leave as "-" (Not Tested).
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+        {% for abx in antibiotics %}
+          <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+              <strong style="font-size: 0.9rem;">{{ abx.code }}</strong>
+              <span style="font-size: 0.72rem; color: #64748b;">{{ abx.name }}</span>
+            </div>
+            <div class="sir-button-group">
+              <label class="sir-btn sir-btn-na">
+                <input type="radio" name="abx_{{ abx.id }}" value="" checked>
+                -
+              </label>
+              <label class="sir-btn sir-btn-s">
+                <input type="radio" name="abx_{{ abx.id }}" value="S">
+                S
+              </label>
+              <label class="sir-btn sir-btn-i">
+                <input type="radio" name="abx_{{ abx.id }}" value="I">
+                I
+              </label>
+              <label class="sir-btn sir-btn-r">
+                <input type="radio" name="abx_{{ abx.id }}" value="R">
+                R
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: flex-end;">
+      <a href="/" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Isolate Record</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

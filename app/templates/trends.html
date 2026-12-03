@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}AMR Quarterly Trends & Resistance Flags — Antibiogram Tool{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-title">
+    <div>
+      <span>Longitudinal AMR Trends &amp; Resistance Alert Flags</span>
+      <div style="font-size: 0.8rem; font-weight: normal; color: #64748b; margin-top: 0.2rem;">
+        Quarterly %S tracking with automated resistance alert flag rule.
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-warning" style="font-size: 0.82rem;">
+    <strong>FLAG RULE SPECIFICATION:</strong> A pathogen-antimicrobial pair is marked with an alert flag when %S falls by at least <strong>10 percentage points</strong> between consecutive quarters, <em>only if both quarters meet the minimum-n rule (n ≥ 30)</em>. Sample size (n) is displayed beside every flag.
+  </div>
+
+  {% if alerts %}
+    <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+      <h4 style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem;">⚠️ Active Resistance Flags Detected Across Panel ({{ alerts|length }})</h4>
+      <div style="display: grid; gap: 0.5rem;">
+        {% for alert in alerts %}
+          <div style="background: #fff; padding: 0.5rem 0.75rem; border-radius: 4px; border-left: 4px solid #b91c1c; font-size: 0.85rem;">
+            <strong>{{ alert.organism_code }} ({{ alert.organism_name }})</strong> vs <strong>{{ alert.antibiotic_code }} ({{ alert.antibiotic_name }})</strong>:
+            <span style="color: #b91c1c; font-weight: 600;">%S dropped {{ alert.drop_pp }} pp</span>
+            in <strong>{{ alert.quarter }}</strong> (n={{ alert.curr_n }}) compared to <strong>{{ alert.prev_quarter }}</strong> (n={{ alert.prev_n }}).
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+      ✅ <strong>No Resistance Flags:</strong> No pathogen-antibiotic pairs met the criteria for a ≥ 10 pp consecutive quarter drop with both n ≥ 30.
+    </div>
+  {% endif %}
+
+  <!-- Pair Selector Form -->
+  <form method="get" action="/trends" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; align-items: end;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="organism_code">Select Pathogen</label>
+        <select id="organism_code" name="organism_code">
+          {% for org in organisms %}
+            <option value="{{ org.code }}" {% if selected_org == org.code %}selected{% endif %}>
+              {{ org.code }} — {{ org.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="antibiotic_code">Select Antimicrobial</label>
+        <select id="antibiotic_code" name="antibiotic_code">
+          {% for abx in antibiotics %}
+            <option value="{{ abx.code }}" {% if selected_abx == abx.code %}selected{% endif %}>
+              {{ abx.code }} — {{ abx.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">View Trend</button>
+    </div>
+  </form>
+
+  <!-- Trend Table for Selected Pair -->
+  <div>
+    <h3 style="font-size: 1.05rem; color: #1e293b; margin-bottom: 0.75rem;">
+      Quarterly Breakdown: <strong>{{ selected_org }}</strong> vs <strong>{{ selected_abx }}</strong>
+    </h3>
+
+    {% if trend.points %}
+      <div class="table-container">
+        <table class="antibiogram-table" style="min-width: 650px;">
+          <thead>
+            <tr>
+              <th style="text-align: left; min-width: 110px;">Quarter</th>
+              <th>Tested (n)</th>
+              <th>Susceptible (S)</th>
+              <th>Intermediate (I)</th>
+              <th>Resistant (R)</th>
+              <th>% Susceptible (%S)</th>
+              <th style="min-width: 220px; text-align: left;">Surveillance Status &amp; Alert</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pt in trend.points %}
+              <tr {% if pt.is_flagged %}style="background: #fff1f2;"{% endif %}>
+                <td style="text-align: left; font-weight: 700;">{{ pt.quarter }}</td>
+                <td><strong>{{ pt.n }}</strong></td>
+                <td>{{ pt.s_count }}</td>
+                <td>{{ pt.i_count }}</td>
+                <td>{{ pt.r_count }}</td>
+                <td>
+                  {% if pt.is_sufficient %}
+                    <span class="cell-pct {% if pt.pct_s >= 70 %}pct-high{% elif pt.pct_s >= 50 %}pct-mid{% else %}pct-low{% endif %}">
+                      {{ pt.display }}
+                    </span>
+                  {% else %}
+                    <span class="badge-insufficient">insufficient n</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: left;">
+                  {% if pt.is_flagged %}
+                    <span style="display: inline-block; background: #fee2e2; color: #991b1b; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.8rem; border: 1px solid #f87171;">
+                      ⚠️ FLAG: -{{ pt.drop_from_previous }} pp (prev n={{ pt.prev_n }}, curr n={{ pt.n }})
+                    </span>
+                  {% elif not pt.is_sufficient %}
+                    <span style="color: #64748b; font-size: 0.8rem;">Sample size n &lt; 30 (not evaluated for flag)</span>
+                  {% else %}
+                    <span style="color: #15803d; font-size: 0.8rem;">✓ Stable / Normal (n={{ pt.n }})</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: #64748b; padding: 1rem; font-style: italic;">
+        No isolate records available for {{ selected_org }} tested against {{ selected_abx }}.
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

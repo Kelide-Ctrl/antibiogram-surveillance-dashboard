@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: antibiogram_db
+    environment:
+      POSTGRES_DB: antibiogram
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d antibiogram"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: antibiogram_app
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/antibiogram
+      APP_ENV: production
+      MIN_ISOLATE_THRESHOLD: 30
+      TREND_FLAG_THRESHOLD: 10.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
